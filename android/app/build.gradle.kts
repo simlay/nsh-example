@@ -53,6 +53,15 @@ android {
             isUniversalApk = false
         }
     }
+
+    packaging {
+        // We provide our own libnsh.so via jniLibs/<abi>/libnsh.so
+        // (built by cargo), which should take precedence over the AAR's.
+        jniLibs {
+            pickFirsts.clear()
+            pickFirsts += "**/libnsh.so"
+        }
+    }
 }
 
 dependencies {

@@ -23,11 +23,11 @@ android {
     }
 
     packaging {
-        // Exclude the AAR's native libraries since we provide our own
-        // via :app's jniLibs/<abi>/libnsh.so. This prevents the warning:
-        // "2 files found for path 'lib/arm64-v8a/libnsh.so'"
+        // We provide our own libnsh.so via :app's jniLibs/<abi>/libnsh.so
+        // (built by cargo), which should take precedence over the AAR's.
         jniLibs {
-            excludes += "**/libnsh.so"
+            pickFirsts.clear()
+            pickFirsts += "**/libnsh.so"
         }
     }
 }

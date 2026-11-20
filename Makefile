@@ -272,7 +272,8 @@ android-build: $(NSH_AAR)
 			--target aarch64-linux-android \
 			--target x86_64-linux-android \
 			--target armv7-linux-androideabi \
-			--lib; \
+			--lib \
+			--features nsh-platform-android/dev; \
 	mkdir -p $(ANDROID_DIR)/app/src/main/jniLibs/arm64-v8a; \
 	cp target/aarch64-linux-android/release/libnsh_app_nsh_example.so $(ANDROID_DIR)/app/src/main/jniLibs/arm64-v8a/libnsh.so; \
 	echo "    -> $(ANDROID_DIR)/app/src/main/jniLibs/arm64-v8a/libnsh.so"; \
