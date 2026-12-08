@@ -81,18 +81,6 @@ gh-summary:
 	echo "## SCREENSHOT" >> Summary.md
 	echo "![Screenshot](${SCREENSHOT_URL})" >> Summary.md
 
-build-macabi:
-	cargo build --target aarch64-apple-ios-macabi -Zbuild-std --all
-
-bundle-macabi: build-macabi
-	cp ./target/aarch64-apple-ios-macabi/debug/examples/simple ./RustWrapper.app/
-
-run-macabi: bundle-macabi
-	open ./RustWrapper.app/
-
-watch-macabi:
-	cargo watch -s 'make run-macabi' -w ./src -w ./Cargo.toml -w ./examples/
-
 device-build:
 	cargo build --target aarch64-apple-ios --all --all-targets
 
@@ -228,27 +216,64 @@ MAIN_ACTIVITY := com.longbridge.nsh.AppActivity
 APK := $(ANDROID_DIR)/app/build/outputs/apk/debug/app-debug.apk
 
 # The nsh runtime AAR is downloaded from GitHub releases.
-# Override NSH_VERSION to use a specific version (default: latest).
-NSH_VERSION ?= latest
+#
+# By default the version is derived from Cargo.lock -- the resolved
+# `nsh-platform-android` that the app is compiled against -- so bumping
+# `nsh-*` in Cargo.toml propagates the matching runtime automatically:
+# no manual NSH_VERSION edits and a cache that cannot go stale, since
+# downloads are keyed by version. Override to pin a release explicitly,
+# e.g.:
+#   make NSH_VERSION=0.7.1 android-build
+# or pass NSH_VERSION=latest to track the newest stable release.
+NSH_VERSION ?= $(shell \
+    awk '/^\[\[package\]\]/{in_pkg=0} \
+              /^name = "nsh-platform-android"$$/{in_pkg=1} \
+              in_pkg && /^version = "/{gsub(/"/, "", $$3); print $$3; exit}' \
+        Cargo.lock)
+ifeq ($(strip $(NSH_VERSION)),)
+$(error Could not find the resolved nsh-platform-android version in Cargo.lock. Run `cargo generate-lockfile` first, or pass NSH_VERSION explicitly.)
+endif
 NSH_CACHE := $(ANDROID_DIR)/.cache
-NSH_EMBED_ZIP := $(NSH_CACHE)/nsh-embed-android.zip
+NSH_EMBED_ZIP := $(NSH_CACHE)/nsh-embed-android-v$(NSH_VERSION).zip
 NSH_AAR := $(ANDROID_DIR)/runtime/libs/nsh.aar
 
-# Download the nsh-embed-android.zip from GitHub releases.
-$(NSH_AAR): $(NSH_EMBED_ZIP)
-	@mkdir -p $$(dirname $(NSH_AAR))
-	unzip -o $(NSH_EMBED_ZIP) "nsh-embed-android/nsh.aar" -d $(NSH_CACHE)
-	cp $(NSH_CACHE)/nsh-embed-android/nsh.aar $(NSH_AAR)
+# Release URL for the zip + its pinned .sha256 checksum.
+NSH_RELEASE_URL := https://github.com/longbridge/nsh/releases/download/$(if $(filter latest,$(NSH_VERSION)),latest,v$(NSH_VERSION))
+NSH_VERSION_LABEL := $(if $(filter latest,$(NSH_VERSION)),latest,v$(NSH_VERSION))
 
+# sha256 tool: GNU coreutils provides `sha256sum` (Linux), macOS ships
+# `shasum` (via perl). Detect whichever is present at make-parse time.
+SHA256_TOOL := $(shell if command -v sha256sum >/dev/null 2>&1; then echo sha256sum; else echo "shasum -a 256"; fi)
+
+# Fetch the nsh-embed-android.zip for $(NSH_VERSION) and verify it against the
+# checksum the release publishes. The .tmp staging name means a failed or
+# interrupted download never leaves a corrupt file behind that would satisfy
+# the file-target check on a later run.
 $(NSH_EMBED_ZIP):
 	@mkdir -p $(NSH_CACHE)
-ifeq ($(NSH_VERSION),latest)
-	echo "==> downloading latest nsh-embed-android.zip";
-	curl -fsSL https://github.com/longbridge/nsh/releases/latest/download/nsh-embed-android.zip -o $(NSH_EMBED_ZIP);
-else
-	echo "==> downloading nsh-embed-android.zip v$(NSH_VERSION)";
-	curl -fsSL https://github.com/longbridge/nsh/releases/download/v$(NSH_VERSION)/nsh-embed-android.zip -o $(NSH_EMBED_ZIP);
-endif
+	@echo "==> downloading nsh-embed-android.zip $(NSH_VERSION_LABEL)"
+	@curl -fsSL $(NSH_RELEASE_URL)/nsh-embed-android.zip -o $@.tmp
+	@curl -fsSL $(NSH_RELEASE_URL)/nsh-embed-android.zip.sha256 -o $@.sha256
+	@EXPECTED=$$(awk '{print $$1}' $@.sha256); \
+	ACTUAL=$$($(SHA256_TOOL) $@.tmp | awk '{print $$1}'); \
+	if [ "$$EXPECTED" != "$$ACTUAL" ]; then \
+		echo "==> checksum mismatch for nsh-embed-android $(NSH_VERSION_LABEL):"; \
+		echo "     expected $$EXPECTED"; \
+		echo "     actual   $$ACTUAL"; \
+		rm -f $@.tmp $@.sha256; \
+		exit 1; \
+	fi; \
+	mv $@.tmp $@; \
+	rm -f $@.sha256
+
+# Extract the nsh.aar from the verified zip. Re-runs whenever the versioned
+# zip (i.e. the nsh version) changes. Extraction is per-version so nothing
+# stale can linger from an older release.
+NSH_AAR_EXTRACT_DIR := $(NSH_CACHE)/nsh-embed-android-v$(NSH_VERSION)
+$(NSH_AAR): $(NSH_EMBED_ZIP)
+	@mkdir -p $$(dirname $(NSH_AAR)) $(NSH_AAR_EXTRACT_DIR)
+	unzip -o $(NSH_EMBED_ZIP) "nsh-embed-android/nsh.aar" -d $(NSH_AAR_EXTRACT_DIR)
+	cp $(NSH_AAR_EXTRACT_DIR)/nsh-embed-android/nsh.aar $(NSH_AAR)
 
 android-build: $(NSH_AAR)
 	@set -e; \
