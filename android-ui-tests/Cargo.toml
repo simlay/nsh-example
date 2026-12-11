@@ -14,10 +14,10 @@ description = "Headless driver that drives the nsh Android app (com.example.nshe
 
 [dependencies]
 # Host-side nsh test protocol (DevServer, TestStep, WS_PATH). Kept in sync with
-# the app's `nsh-platform-android` runtime, which resolves `nsh-dev 0.8.x`.
+# the app's `nsh-platform-android` runtime, which resolves `nsh-dev 0.9.x`.
 # Do NOT pin this to a different minor/major than the app's nsh: the driver
 # speaks the dev host's protocol, so a mismatch means a broken driver.
-nsh-dev = { version = "0.8", features = ["server"] }
+nsh-dev = { version = "0.9", features = ["server"] }
 anyhow = "1"
 serde_json = "1"
 base64 = "0.22"
