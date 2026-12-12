@@ -6,7 +6,7 @@
 // to avoid conflicts with the AAR's embedded namespace.
 
 plugins {
-    id("com.android.library") version "8.5.2" apply true
+    id("com.android.library") version "9.5.3" apply true
 }
 
 android {
