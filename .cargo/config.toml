@@ -1,5 +1,8 @@
-[build]
-target = 'aarch64-apple-ios-sim'
+# The nsh CLI builds host tools (its `describe` program) without --target;
+# a default build target here would misplace them. The Makefile passes
+# --target aarch64-apple-ios-sim explicitly, so no default is needed.
+#[build]
+#target = 'aarch64-apple-ios-sim'
 #target = 'wasm32-unknown-unknown'
 [target.aarch64-apple-ios-sim]
 

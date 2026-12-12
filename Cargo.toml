@@ -22,6 +22,12 @@ crate-type = ["cdylib", "rlib"]
 nsh-core = "0.9"
 nsh-base = "0.9"
 env_logger = "0.11"
+log = "0.4"
+# Local storage (`nsh/storage`): the todos are kept as JSON, which the
+# platforms write to the device (Android: the app's files directory, iOS:
+# its Application Support), so they survive the app closing.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 # Platform-specific dependencies
 [target.'cfg(target_arch = "wasm32")'.dependencies]

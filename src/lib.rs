@@ -2,7 +2,9 @@
 //! and `cargo run` mount.
 
 use nsh_core::prelude::*;
+use nsh_core::storage::Storage;
 use nsh_base::theme;
+use serde::{Deserialize, Serialize};
 
 // The nsh Android runtime, only when building for Android (a target-specific
 // dependency in `Cargo.toml`). Cargo exposes it under its lib name, `nsh`:
@@ -19,17 +21,28 @@ use nsh as platform;
 // `cdylib` named `nsh` (see `Cargo.toml`), so the runtime's
 // `System.loadLibrary("nsh")` finds it. Only compiled on Android.
 #[cfg(target_os = "android")]
-platform::main!(platform::Root::of::<App>());
+platform::main!(platform::Root::of::<App>().app_id(APP_ID));
 
 // The app's Rust root for the dev server's `DevEvent::Root`: the `root!` macro
 // defines `nsh_app_root`, which the dev client looks up via `dlsym` to run the
 // app in `DevActivity` (launched by `nsh test --target android`). Only compiled
 // on Android.
 #[cfg(target_os = "android")]
-platform::root!(platform::Root::of::<App>());
+platform::root!(platform::Root::of::<App>().app_id(APP_ID));
+
+/// The app's id (`nsh.json` `"id"`): it names where the app keeps its
+/// data, so its storage lives in `<support dir>/<APP_ID>/storage.json`
+/// on both platforms (Android: the app's files directory, iOS: its
+/// Application Support).
+pub const APP_ID: &str = "com.example.nshexample";
+
+/// The key the app's todos are kept under in `nsh/storage`.
+const TODOS_KEY: &str = "todos";
+/// The key the selected filter is kept under in `nsh/storage`.
+const FILTER_KEY: &str = "filter";
 
 /// A single TODO item.
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct Todo {
     id: u32,
     text: String,
@@ -46,10 +59,13 @@ fn native(registry: &mut Registry) {
 /// The application's root component.
 #[component]
 pub fn App() -> impl IntoElement {
-    let todos = signal_with(vec![], SignalEquals::Never);
-    let next_id = signal(1_u32);
+    // What the app kept when it last closed (`nsh/storage`, kept on the
+    // device by the platform), so the todos are there when it reopens.
+    let (saved_todos, saved_next_id) = load_todos();
+    let todos = signal_with(saved_todos, SignalEquals::Never);
+    let next_id = signal(saved_next_id);
     let new_text = signal(String::from(""));
-    let filter = signal(String::from("all"));
+    let filter = signal(load_filter());
 
     view()
         .flex_1()
@@ -103,6 +119,7 @@ pub fn App() -> impl IntoElement {
                                                         completed: false,
                                                     });
                                                 });
+                                                save_todos(&todos);
                                                 new_text.set(String::from(""));
                                             }
                                         })
@@ -128,6 +145,7 @@ pub fn App() -> impl IntoElement {
                                                         completed: false,
                                                     });
                                                 });
+                                                save_todos(&todos);
                                                 new_text.set(String::from(""));
                                             }
                                         })
@@ -233,7 +251,10 @@ fn filter_button(filter: Signal<String>, value: String, label: SharedString) -> 
             }
         })
         .active(|s| s.opacity(0.7))
-        .on_press(move || filter.set(value.clone()))
+        .on_press(move || {
+            filter.set(value.clone());
+            save_filter(&value);
+        })
         .child(
             text(label.clone())
                 .text_size(px(13.0))
@@ -261,6 +282,62 @@ fn get_filtered<'a>(todos: &'a [Todo], filter: &str) -> Vec<&'a Todo> {
 /// Get count of remaining (incomplete) todos.
 fn get_remaining_count(todos: &[Todo]) -> usize {
     todos.iter().filter(|t| !t.completed).count()
+}
+
+/// The todos the app kept when it last closed (`nsh/storage`), and the
+/// next free id. Missing or corrupt data starts the app empty.
+fn load_todos() -> (Vec<Todo>, u32) {
+    let todos = Storage::get_item(TODOS_KEY)
+        .and_then(|json| match serde_json::from_str::<Vec<Todo>>(&json) {
+            Ok(todos) => Some(todos),
+            Err(e) => {
+                log::warn!("todos: {e}; starting empty");
+                None
+            }
+        })
+        .unwrap_or_default();
+    // One past the highest saved id, so new todos never collide with
+    // the ones that were restored.
+    let next_id = todos
+        .iter()
+        .map(|todo| todo.id.saturating_add(1))
+        .max()
+        .unwrap_or(1);
+    (todos, next_id)
+}
+
+/// The filter the app was last open with (`nsh/storage`); defaults to
+/// "all".
+fn load_filter() -> String {
+    let filter = Storage::get_item(FILTER_KEY).unwrap_or_default();
+    if matches!(filter.as_str(), "all" | "active" | "completed") {
+        filter
+    } else {
+        String::from("all")
+    }
+}
+
+/// Keeps `todos` in `nsh/storage`. The platform persists this on the
+/// device (Android: the app's files directory, iOS: its Application
+/// Support), so the todos are there when the app reopens.
+fn save_todos(todos: &Signal<Vec<Todo>>) {
+    let json = match serde_json::to_string(&todos.get()) {
+        Ok(json) => json,
+        Err(e) => {
+            log::warn!("todos: {e}");
+            return;
+        }
+    };
+    if let Err(e) = Storage::set_item(TODOS_KEY, json) {
+        log::warn!("todos: {e}");
+    }
+}
+
+/// Keeps the selected filter in `nsh/storage`.
+fn save_filter(filter: &str) {
+    if let Err(e) = Storage::set_item(FILTER_KEY, filter) {
+        log::warn!("filter: {e}");
+    }
 }
 
 /// A single todo item with toggle and delete functionality.
@@ -303,6 +380,7 @@ fn todo_item(todo: ReadSignal<Todo>, todos: Signal<Vec<Todo>>) -> impl IntoEleme
                             item.completed = !item.completed;
                         }
                     });
+                    save_todos(&todos);
                 }),
         )
         .child(
@@ -335,6 +413,7 @@ fn todo_item(todo: ReadSignal<Todo>, todos: Signal<Vec<Todo>>) -> impl IntoEleme
                     todos.update(|list| {
                         list.retain(|t| t.id != id);
                     });
+                    save_todos(&todos);
                 })
                 .child(
                     text("✕")

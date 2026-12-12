@@ -14,7 +14,12 @@ use nsh_platform_web as platform;
 fn main() -> impl std::process::Termination {
     env_logger::init();
     platform::run_app(
-        platform::AppSource::Rust(platform::Root::of::<nsh_app_nsh_example::App>()),
+        // The app id names the app's data directory, so its `nsh/storage`
+        // lives in `<support dir>/com.example.nshexample/` on the device.
+        platform::AppSource::Rust(
+            platform::Root::of::<nsh_app_nsh_example::App>()
+                .app_id(nsh_app_nsh_example::APP_ID),
+        ),
         platform::AppOptions {
             #[cfg(not(target_os = "ios"))]
             title: "nsh-example".to_owned(),

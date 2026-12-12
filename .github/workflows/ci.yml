@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-24.04
+    env:
+      # Pre-installed SDK on the GitHub runner image. The Makefile picks the
+      # NDK up from here (preferring r29, then r27, then r26).
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      # The Makefile derives the nsh runtime version from Cargo.lock and
+      # downloads the matching nsh-embed-android release zip (with a pinned
+      # sha256), so no manual version bookkeeping here.
+      - name: Build app for all ABIs and assemble the APK
+        run: make android-apk
+
+      - name: Upload debug APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: nsh-example-debug-apks
+          path: android/app/build/outputs/apk/debug/app-*-debug.apk
+
+  ios:
+    name: iOS (Simulator)
+    runs-on: macos-27
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+
+      # `make build` = cargo build --target aarch64-apple-ios-sim --all
+      # --all-targets: app cdylib, the ui_tests binary and any examples.
+      - name: Build
+        run: make build
+
+      - name: Bundle
+        run: make bundle
+
+  web:
+    name: Web (package)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      # Keep the minor in step with the nsh-core version in Cargo.toml.
+      - name: Install nsh
+        uses: native-shell/setup-nsh@v1
+        with:
+          version: "0.9"
+          components: web
+
+      # The runner's clang targets wasm32; llvm-ar may need installing.
+      - name: Ensure the wasm linker tools
+        run: |
+          if ! command -v llvm-ar >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq llvm
+          fi
+
+      - name: Package the web site
+        env:
+          CC_wasm32_unknown_unknown: clang
+          AR_wasm32_unknown_unknown: llvm-ar
+        run: nsh package --target web -o dist-web
+
+      # Serve the packaged site and check the page and the runtime module
+      # come back, then that the app wasm carries the wasm magic number.
+      - name: Smoke test the packaged site
+        run: |
+          cd dist-web/nsh-example
+          python3 -m http.server 8899 >/dev/null 2>&1 &
+          server=$!
+          trap 'kill $server 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:8899/ && break
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8899/ | grep -q 'id="app"'
+          runtime=$(grep -oE 'nsh\.[0-9a-f]+\.js' index.html | head -1)
+          curl -sf -o /dev/null "http://127.0.0.1:8899/$runtime"
+          wasm=$(grep -oE 'nsh\.[0-9a-f]+\.wasm' index.html | head -1)
+          [ "$(head -c4 "$wasm" | od -An -tx1 | tr -d ' ')" = "0061736d" ]
+
+      - name: Upload the web site
+        uses: actions/upload-artifact@v7
+        with:
+          name: nsh-example-web-site
+          path: dist-web/nsh-example

@@ -359,3 +359,15 @@ SIMCTL_CHILD_RUST_BACKTRACE=full
 SIMCTL_CHILD_RUST_LOG=trace
 SIMCTL_CHILD_XCTestConfigurationFilePath=$(PWD)/ui_tests/ui_tests.xctestconfiguration
 SIMCTL_CHILD_LLVM_PROFILE_VERBOSE_ERRORS=1
+
+# Web target, via the nsh CLI (nsh.json "root": the Rust app runs in the
+# browser with no JavaScript). The crate builds for wasm32, which needs a
+# clang that targets WebAssembly: Homebrew's llvm is keg-only, so point
+# CC/AR at it. `nsh package --target web` writes a static site instead.
+LLVM ?= /opt/homebrew/opt/llvm
+
+web:
+	CARGO_HOME=$(PWD)/.cargo-home \
+	CC_wasm32_unknown_unknown=$(LLVM)/bin/clang \
+	AR_wasm32_unknown_unknown=$(LLVM)/bin/llvm-ar \
+	nsh run --target web

@@ -1,0 +1,21 @@
+version: 2
+updates:
+  # Rust dependencies (Cargo.lock at the repo root covers the workspace:
+  # the app, ui_tests and android-ui-tests).
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+
+  # The GitHub Actions workflows in .github/workflows/.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: weekly
+
+  # Gradle wrapper + plugin/dependency versions in the android/ project.
+  - package-ecosystem: gradle
+    directory: "/android"
+    schedule:
+      interval: weekly
