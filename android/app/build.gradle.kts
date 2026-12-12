@@ -14,7 +14,7 @@
 // reducing APK size from ~200MB to ~55-75MB.
 
 plugins {
-    id("com.android.application") version "8.5.2" apply true
+    id("com.android.application") version "9.5.3" apply true
 }
 
 android {
