@@ -18,6 +18,9 @@ jobs:
 
       - name: Install Rust (stable)
         uses: dtolnay/rust-toolchain@stable
+        with:
+          # `make android-apk` builds every ABI the Makefile lists.
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       # The Makefile derives the nsh runtime version from Cargo.lock and
       # downloads the matching nsh-embed-android release zip (with a pinned
@@ -69,10 +72,13 @@ jobs:
           components: web
 
       # The runner's clang targets wasm32; llvm-ar may need installing.
-      - name: Ensure the wasm linker tools
+      # `nsh package` also builds the app's describe program for the host,
+      # which pulls in GTK 4 through the app's linux dependency.
+      - name: Ensure the wasm linker tools and GTK 4
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgtk-4-dev
           if ! command -v llvm-ar >/dev/null; then
-            sudo apt-get update -qq
             sudo apt-get install -y -qq llvm
           fi
 
