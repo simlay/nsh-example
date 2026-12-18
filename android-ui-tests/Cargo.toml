@@ -20,7 +20,7 @@ description = "Headless driver that drives the nsh Android app (com.example.nshe
 nsh-dev = { version = "0.10", features = ["server"] }
 anyhow = "1"
 serde_json = "1"
-base64 = "0.22"
+base64 = "0.23"
 
 [[bin]]
 name = "android-ui-tests"
