@@ -1905,7 +1905,7 @@ checksum = "c03d949a14aa089bbb282f7dd76a498a7f684428e4257202efc119ec010376f9"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
- "read-fonts",
+ "read-fonts 0.41.0",
  "smallvec",
 ]
 
@@ -2836,8 +2836,8 @@ dependencies = [
  "env_logger",
  "futures-channel",
  "log",
- "nsh-base",
- "nsh-core",
+ "nsh-base 0.10.0",
+ "nsh-core 0.10.0",
  "nsh-platform-android",
  "nsh-platform-ios",
  "nsh-platform-linux",
@@ -2861,7 +2861,7 @@ dependencies = [
  "log",
  "markdown",
  "markup5ever_rcdom",
- "nsh-core",
+ "nsh-core 0.10.0",
  "ratex-font",
  "ratex-layout",
  "ratex-parser",
@@ -2873,7 +2873,7 @@ dependencies = [
  "rustc-hash 2.1.5",
  "serde",
  "serde_json",
- "skrifa",
+ "skrifa 0.44.0",
  "syntect",
  "two-face",
  "unicode-linebreak",
@@ -2881,6 +2881,26 @@ dependencies = [
  "unicode-width",
  "vte",
  "zstd",
+]
+
+[[package]]
+name = "nsh-base"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aa9df7e436cbb6cb4ba8bef798e2c69849de18793b73f0754cc801ee5dc2ed04"
+dependencies = [
+ "chrono",
+ "html5ever",
+ "log",
+ "markdown",
+ "markup5ever_rcdom",
+ "nsh-core 0.11.1",
+ "regex",
+ "rustc-hash 2.1.5",
+ "serde",
+ "serde_json",
+ "unicode-segmentation",
+ "unicode-width",
 ]
 
 [[package]]
@@ -2900,7 +2920,7 @@ dependencies = [
  "libc",
  "log",
  "naga",
- "nsh-macros",
+ "nsh-macros 0.10.0",
  "nsh-updater",
  "ordered-float",
  "percent-encoding",
@@ -2913,13 +2933,43 @@ dependencies = [
  "serde_json",
  "sha2",
  "simplecss",
- "skrifa",
- "taffy",
+ "skrifa 0.44.0",
+ "taffy 0.16.1",
  "tokio",
  "tokio-tungstenite 0.28.0",
  "unicode-linebreak",
  "unicode-properties",
  "ureq",
+ "url",
+ "windows-sys 0.61.2",
+ "wuff",
+]
+
+[[package]]
+name = "nsh-core"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e4d67e37929a39f877afe51cf99d043e509ae82d3b77518abf923c895255fdac"
+dependencies = [
+ "cap-std",
+ "crc32fast",
+ "httpdate",
+ "imagesize",
+ "libc",
+ "log",
+ "nsh-macros 0.11.1",
+ "ordered-float",
+ "percent-encoding",
+ "rust-i18n",
+ "rustc-hash 2.1.5",
+ "serde",
+ "serde_json",
+ "sha2",
+ "skrifa 0.50.0",
+ "taffy 0.17.0",
+ "tokio",
+ "unicode-linebreak",
+ "unicode-properties",
  "url",
  "windows-sys 0.61.2",
  "wuff",
@@ -2936,7 +2986,7 @@ dependencies = [
  "dunce",
  "futures-util",
  "log",
- "nsh-core",
+ "nsh-core 0.10.0",
  "serde",
  "serde_json",
  "tokio",
@@ -2954,7 +3004,7 @@ dependencies = [
  "env_filter",
  "libc",
  "log",
- "nsh-core",
+ "nsh-core 0.10.0",
  "nsh-gpu",
  "nsh-js",
  "nsh-package",
@@ -2975,6 +3025,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "nsh-engine"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f9154cf6b78569057173bb8b08c7d66e9a798b7e344ef4ba2e9128c2cf7e5dc1"
+dependencies = [
+ "crossbeam-channel",
+ "env_filter",
+ "libc",
+ "log",
+ "nsh-core 0.11.1",
+ "objc2",
+ "objc2-io-surface",
+ "rustc-hash 2.1.5",
+ "serde_json",
+ "tokio",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "nsh-gpu"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2982,7 +3051,7 @@ checksum = "dfde59a6b5efea8ccfa242c3aa3f38b167018be7b68c6d18cabe60948aa58834"
 dependencies = [
  "js-sys",
  "log",
- "nsh-core",
+ "nsh-core 0.10.0",
  "serde_json",
  "wasm-bindgen",
  "wasm-bindgen-futures",
@@ -3007,7 +3076,7 @@ dependencies = [
  "icu_normalizer",
  "libc",
  "log",
- "nsh-core",
+ "nsh-core 0.10.0",
  "nsh-i18n",
  "percent-encoding",
  "quickjs-jit",
@@ -3032,7 +3101,21 @@ dependencies = [
  "imagesize",
  "proc-macro2",
  "quote",
- "skrifa",
+ "skrifa 0.44.0",
+ "syn 2.0.119",
+ "wuff",
+]
+
+[[package]]
+name = "nsh-macros"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5623fef8f1d49ccb10a542ea2746dea491f16c9c280d4cff0f893d98a59e385a"
+dependencies = [
+ "imagesize",
+ "proc-macro2",
+ "quote",
+ "skrifa 0.50.0",
  "syn 2.0.119",
  "wuff",
 ]
@@ -3063,15 +3146,15 @@ dependencies = [
  "libc",
  "log",
  "ndk-context",
- "nsh-base",
- "nsh-core",
+ "nsh-base 0.10.0",
+ "nsh-core 0.10.0",
  "nsh-dev",
- "nsh-engine",
+ "nsh-engine 0.10.0",
  "nsh-testing",
  "rustc-hash 2.1.5",
  "rustls-platform-verifier",
  "serde_json",
- "skrifa",
+ "skrifa 0.44.0",
  "tokio",
 ]
 
@@ -3086,8 +3169,35 @@ dependencies = [
  "dispatch2",
  "libc",
  "log",
- "nsh-core",
- "nsh-engine",
+ "nsh-core 0.10.0",
+ "nsh-engine 0.10.0",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-core-foundation",
+ "objc2-core-graphics",
+ "objc2-core-text",
+ "objc2-foundation",
+ "objc2-image-io",
+ "objc2-quartz-core",
+ "objc2-ui-kit",
+ "rustc-hash 2.1.5",
+ "serde_json",
+ "unicode-bidi",
+]
+
+[[package]]
+name = "nsh-platform-apple"
+version = "0.11.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d461373cb53d74d049e0f74833217d8b8ec6b502a6d5e8b02f9b316b222e46b5"
+dependencies = [
+ "block2",
+ "cc",
+ "dispatch2",
+ "libc",
+ "log",
+ "nsh-core 0.11.1",
+ "nsh-engine 0.11.1",
  "objc2",
  "objc2-app-kit",
  "objc2-core-foundation",
@@ -3104,18 +3214,18 @@ dependencies = [
 
 [[package]]
 name = "nsh-platform-ios"
-version = "0.10.0"
+version = "0.11.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e654fac4b029529d3d92dad76b934c04ebbc4f2e20bc925ab2b3d6d097454992"
+checksum = "bd1ef29817bf1f99b75e12a64416fc71b11005c0ea6d19f936a5d97165c4f22c"
 dependencies = [
  "block2",
  "dispatch2",
  "libc",
  "log",
- "nsh-base",
- "nsh-core",
- "nsh-engine",
- "nsh-platform-apple",
+ "nsh-base 0.11.1",
+ "nsh-core 0.11.1",
+ "nsh-engine 0.11.1",
+ "nsh-platform-apple 0.11.1",
  "objc2",
  "objc2-authentication-services",
  "objc2-core-foundation",
@@ -3141,14 +3251,14 @@ dependencies = [
  "gtk4",
  "image",
  "log",
- "nsh-base",
- "nsh-core",
- "nsh-engine",
+ "nsh-base 0.10.0",
+ "nsh-core 0.10.0",
+ "nsh-engine 0.10.0",
  "pango",
  "pangocairo",
  "rustc-hash 2.1.5",
  "serde_json",
- "skrifa",
+ "skrifa 0.44.0",
 ]
 
 [[package]]
@@ -3162,10 +3272,10 @@ dependencies = [
  "dispatch2",
  "libc",
  "log",
- "nsh-base",
- "nsh-core",
- "nsh-engine",
- "nsh-platform-apple",
+ "nsh-base 0.10.0",
+ "nsh-core 0.10.0",
+ "nsh-engine 0.10.0",
+ "nsh-platform-apple 0.10.0",
  "objc2",
  "objc2-app-kit",
  "objc2-core-foundation",
@@ -3190,9 +3300,9 @@ dependencies = [
  "base64 0.22.1",
  "crossbeam-channel",
  "log",
- "nsh-core",
+ "nsh-core 0.10.0",
  "nsh-dev",
- "nsh-engine",
+ "nsh-engine 0.10.0",
  "regex",
  "serde",
  "serde_json",
@@ -4296,6 +4406,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "read-fonts"
+version = "0.47.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a39d2f8f681030a7bcbbcf3e8568775ac2393afd51401a2e2133ee89e3953897"
+dependencies = [
+ "bytemuck",
+ "foldhash 0.2.0",
+ "font-types",
+ "once_cell",
+ "smallvec",
+ "yoke",
+]
+
+[[package]]
 name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4938,7 +5062,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "819ab7d62b1d3e72d9d9dea5650bac30424f9111364bb94928dbf5ecad1baa68"
 dependencies = [
  "bytemuck",
- "read-fonts",
+ "read-fonts 0.41.0",
+]
+
+[[package]]
+name = "skrifa"
+version = "0.50.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e85ba678a6023a063d0a78c8770f1c166674ef46af13523d05eff67430f79dfe"
+dependencies = [
+ "bytemuck",
+ "once_cell",
+ "read-fonts 0.47.0",
+ "smallvec",
+ "yoke",
 ]
 
 [[package]]
@@ -5141,6 +5278,17 @@ name = "taffy"
 version = "0.16.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0540afe6467b1fe9ac55f748212d517f3ae349e77c00aaafb3e57095576c2c8b"
+dependencies = [
+ "serde",
+ "slotmap",
+ "smallvec",
+]
+
+[[package]]
+name = "taffy"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "53d148f24fdaab91dc43a46c92c0f7e5723ed36d5a6b1f3c7bda93203420a574"
 dependencies = [
  "serde",
  "slotmap",
@@ -5702,7 +5850,7 @@ dependencies = [
  "roxmltree",
  "simplecss",
  "siphasher",
- "skrifa",
+ "skrifa 0.44.0",
  "strict-num",
  "svgtypes",
  "tiny-skia-path",
